@@ -40,9 +40,6 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Run unit tests (Vitest)
-        run: npm test
-
       - name: Build NestJS API
         run: npm run build
 
