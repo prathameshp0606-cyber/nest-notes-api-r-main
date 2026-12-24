@@ -1,0 +1,54 @@
+# .github/workflows/ci.yml
+# CI for nest-notes-api-r. Deployment is intentionally not configured.
+name: Nest Notes API CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, test, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          # Enable npm caching when a lockfile is confirmed in the repository.
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            echo 'No package-lock.json found; using npm install. Commit a lockfile for reproducible CI.'
+            npm install
+          fi
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run unit tests (Vitest)
+        run: npm test
+
+      - name: Build NestJS API
+        run: npm run build
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: nest-api-dist
+          path: dist/
+          if-no-files-found: error
