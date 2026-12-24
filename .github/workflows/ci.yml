@@ -1,12 +1,14 @@
 # .github/workflows/ci.yml
-# CI for nest-notes-api-r. Deployment is intentionally not configured.
+
 name: Nest Notes API CI
 
 on:
   push:
     branches: [main, develop]
+
   pull_request:
     branches: [main, develop]
+
   workflow_dispatch:
 
 permissions:
@@ -17,6 +19,7 @@ jobs:
     name: Lint, test, and build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,7 +28,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          # Enable npm caching when a lockfile is confirmed in the repository.
 
       - name: Install dependencies
         shell: bash
@@ -33,9 +35,13 @@ jobs:
           if [ -f package-lock.json ]; then
             npm ci
           else
-            echo 'No package-lock.json found; using npm install. Commit a lockfile for reproducible CI.'
+            echo 'No package-lock.json found; using npm install.'
             npm install
           fi
+
+      # IMPORTANT: Generate Prisma Client
+      - name: Generate Prisma Client
+        run: npx prisma generate
 
       - name: Lint
         run: npm run lint
